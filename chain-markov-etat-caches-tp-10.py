@@ -4,10 +4,7 @@ from typing import List, Tuple, Dict
 import seaborn as sns
 
 class RobotHMM:
-    """
-    HMM for a robot navigating a 3-cell corridor with uncertain actions and observations.
-    States: 0 (left), 1 (middle), 2 (right)
-    """
+ 
     
     def __init__(self):
         # States: 0=Left, 1=Middle, 2=Right
@@ -49,16 +46,7 @@ class RobotHMM:
         self.goal_state = 2
         
     def forward_filter(self, observation: int, action: str) -> np.ndarray:
-        """
-        Perform one step of Bayesian filtering (forward algorithm)
-        
-        Args:
-            observation: observed sensor reading (0, 1, or 2)
-            action: taken action ('left', 'stay', or 'right')
-        
-        Returns:
-            new_belief: updated probability distribution over states
-        """
+      
         # Step 1: Prediction (apply action transition)
         trans_matrix = self.transitions[action]
         predicted_belief = self.belief @ trans_matrix
@@ -73,13 +61,7 @@ class RobotHMM:
         return new_belief
     
     def choose_action(self) -> str:
-        """
-        Simple decision policy based on current belief
-        Uses value of information heuristic
-        
-        Returns:
-            chosen action
-        """
+      
         # Check if we're confident about being at the goal
         if self.belief[self.goal_state] > 0.7:
             return 'stay'  # Task completed
@@ -95,16 +77,7 @@ class RobotHMM:
             return 'stay'
     
     def simulate_step(self, true_state: int, action: str) -> Tuple[int, int]:
-        """
-        Simulate one step of robot movement and observation
-        
-        Args:
-            true_state: actual robot position
-            action: action taken by robot
-        
-        Returns:
-            (new_true_state, observation)
-        """
+    
         # Calculate new state based on transition probabilities
         trans_matrix = self.transitions[action]
         new_true_state = np.random.choice(self.n_states, p=trans_matrix[true_state])
@@ -116,16 +89,7 @@ class RobotHMM:
         return new_true_state, observation
     
     def run_simulation(self, n_steps: int = 20, verbose: bool = True) -> Dict:
-        """
-        Run complete simulation with decision-making
-        
-        Args:
-            n_steps: number of time steps to simulate
-            verbose: whether to print detailed output
-        
-        Returns:
-            history dictionary with beliefs, true states, actions, observations
-        """
+    
         # Initialize
         true_state = np.random.choice(self.n_states)  # Start at random position
         history = {
@@ -183,12 +147,7 @@ class RobotHMM:
         return history
     
     def visualize_simulation(self, history: Dict):
-        """
-        Visualize the simulation results
-        
-        Args:
-            history: dictionary from run_simulation
-        """
+      
         n_steps = len(history['true_states'])
         fig, axes = plt.subplots(3, 1, figsize=(12, 8))
         
@@ -232,15 +191,7 @@ class RobotHMM:
         plt.show()
     
     def compute_belief_error(self, history: Dict) -> float:
-        """
-        Compute the mean squared error between belief and true state
-        
-        Args:
-            history: dictionary from run_simulation
-        
-        Returns:
-            mse: mean squared error
-        """
+     
         true_states = np.array(history['true_states'])
         beliefs = np.array(history['beliefs'])
         
@@ -254,16 +205,7 @@ class RobotHMM:
 
 
 def run_multiple_simulations(n_simulations: int = 10, n_steps: int = 30) -> Dict:
-    """
-    Run multiple simulations and aggregate statistics
-    
-    Args:
-        n_simulations: number of simulations to run
-        n_steps: maximum steps per simulation
-    
-    Returns:
-        statistics dictionary
-    """
+
     success_times = []
     belief_errors = []
     
